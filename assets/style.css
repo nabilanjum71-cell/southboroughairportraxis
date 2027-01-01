@@ -102,7 +102,7 @@ button{font-family:Inter,sans-serif}
 .g3{grid-template-columns:1fr}
 .gcard{background:var(--cd);padding:1.2rem 1.1rem;cursor:pointer;transition:background .18s}
 .gcard:hover{background:var(--bg2)}
-.gcard.dk{background:rgba(255,255,255,.04)}.gcard.dk:hover{background:rgba(255,255,255,.08)}
+.gc:has(.gcard.dk){background:rgba(255,255,255,.08)}.gcard.dk{background:var(--N)}.gcard.dk:hover{background:#1a1e28}
 .gi{font-size:1.65rem;display:block;margin-bottom:.55rem}
 .gt{font-family:"Bebas Neue",sans-serif;font-size:1.02rem;letter-spacing:.04em;margin-bottom:.28rem}
 .gt.li{color:#fff}
