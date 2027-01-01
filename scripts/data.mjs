@@ -213,3 +213,33 @@ export const HOME_FAQS = [
   ["Do you accept card payments?", "Yes, cash and card are accepted. Please mention card payment when booking. Bank transfer is accepted for advance bookings."],
   ["Can I get a child seat?", "Yes, child seats are available on request at no extra charge. Tell us your child's age and weight when booking so we fit the right seat."],
 ];
+
+// Route pages that are built and indexed. Every other town-to-destination pair
+// still has a fixed fare on its town hub (/airport-taxi/<town>/), and its old
+// URL redirects (301) to that hub. Chosen from Search Console (Aug–Dec 2026):
+// the main airports from the towns with real search demand, plus every route
+// page that already earned a click or ranked in the top 10 with 10+ impressions.
+// To bring a route back, add its key here and rebuild.
+export const KEEP_ROUTES = [
+  // Core demand: Gatwick, Heathrow and Stansted from the six main towns
+  "southborough-to-gatwick", "southborough-to-heathrow", "southborough-to-stansted",
+  "tunbridge-wells-to-gatwick", "tunbridge-wells-to-heathrow", "tunbridge-wells-to-stansted",
+  "tonbridge-to-gatwick", "tonbridge-to-heathrow", "tonbridge-to-stansted",
+  "sevenoaks-to-gatwick", "sevenoaks-to-heathrow", "sevenoaks-to-stansted",
+  "maidstone-to-gatwick", "maidstone-to-heathrow", "maidstone-to-stansted",
+  "crowborough-to-gatwick", "crowborough-to-heathrow", "crowborough-to-stansted",
+  // Already earned clicks
+  "tunbridge-wells-to-folkestone", "maidstone-to-southampton", "paddock-wood-to-heathrow", "hartfield-to-dover",
+  // Already in the top 10 with 10+ impressions
+  "crowborough-to-folkestone", "maidstone-to-folkestone", "edenbridge-to-folkestone", "hawkhurst-to-heathrow",
+  "maidstone-to-tilbury", "east-grinstead-to-folkestone", "maidstone-to-harwich",
+];
+
+// The pages the site most wants to rank, linked from the homepage and footer.
+export const POPULAR = [
+  ["/airport-taxi/tunbridge-wells/", "Tunbridge Wells airport taxis"],
+  ["/taxi/tunbridge-wells-to-gatwick/", "Tunbridge Wells to Gatwick taxi"],
+  ["/taxi/tunbridge-wells-to-heathrow/", "Tunbridge Wells to Heathrow taxi"],
+  ["/taxi/tonbridge-to-gatwick/", "Tonbridge to Gatwick taxi"],
+  ["/taxi/sevenoaks-to-gatwick/", "Sevenoaks to Gatwick taxi"],
+];

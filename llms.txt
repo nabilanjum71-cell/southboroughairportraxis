@@ -13,7 +13,7 @@ Key facts:
 
 ## Main pages
 - [Home](https://www.southboroughairporttaxis.co.uk/): overview, booking form and FAQs
-- [All routes and prices](https://www.southboroughairporttaxis.co.uk/taxi/): 120 fixed-price routes
+- [All routes and prices](https://www.southboroughairporttaxis.co.uk/taxi/): fixed fares from 12 towns to 10 destinations
 - [About](https://www.southboroughairporttaxis.co.uk/about/): business details and licensing
 
 ## Airports and seaports

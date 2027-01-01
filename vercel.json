@@ -1,17 +1,975 @@
 {
   "trailingSlash": true,
   "redirects": [
-    { "source": "/index.html", "destination": "/", "permanent": true },
-    { "source": "/blog", "destination": "/guides/", "permanent": true },
-    { "source": "/blog/:slug", "destination": "/guides/:slug/", "permanent": true },
-    { "source": "/airports", "destination": "/taxi/", "permanent": true },
-    { "source": "/towns", "destination": "/taxi/", "permanent": true }
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "southboroughairporttaxis.co.uk"
+        }
+      ],
+      "destination": "https://www.southboroughairporttaxis.co.uk/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/blog",
+      "destination": "/guides/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/guides/:slug/",
+      "permanent": true
+    },
+    {
+      "source": "/airports",
+      "destination": "/taxi/",
+      "permanent": true
+    },
+    {
+      "source": "/towns",
+      "destination": "/taxi/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/southborough-to-city",
+      "destination": "/airport-taxi/southborough/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/southborough-to-city/",
+      "destination": "/airport-taxi/southborough/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/southborough-to-luton",
+      "destination": "/airport-taxi/southborough/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/southborough-to-luton/",
+      "destination": "/airport-taxi/southborough/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/southborough-to-folkestone",
+      "destination": "/airport-taxi/southborough/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/southborough-to-folkestone/",
+      "destination": "/airport-taxi/southborough/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/southborough-to-dover",
+      "destination": "/airport-taxi/southborough/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/southborough-to-dover/",
+      "destination": "/airport-taxi/southborough/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/southborough-to-tilbury",
+      "destination": "/airport-taxi/southborough/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/southborough-to-tilbury/",
+      "destination": "/airport-taxi/southborough/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/southborough-to-southampton",
+      "destination": "/airport-taxi/southborough/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/southborough-to-southampton/",
+      "destination": "/airport-taxi/southborough/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/southborough-to-harwich",
+      "destination": "/airport-taxi/southborough/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/southborough-to-harwich/",
+      "destination": "/airport-taxi/southborough/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/tunbridge-wells-to-city",
+      "destination": "/airport-taxi/tunbridge-wells/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/tunbridge-wells-to-city/",
+      "destination": "/airport-taxi/tunbridge-wells/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/tunbridge-wells-to-luton",
+      "destination": "/airport-taxi/tunbridge-wells/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/tunbridge-wells-to-luton/",
+      "destination": "/airport-taxi/tunbridge-wells/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/tunbridge-wells-to-dover",
+      "destination": "/airport-taxi/tunbridge-wells/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/tunbridge-wells-to-dover/",
+      "destination": "/airport-taxi/tunbridge-wells/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/tunbridge-wells-to-tilbury",
+      "destination": "/airport-taxi/tunbridge-wells/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/tunbridge-wells-to-tilbury/",
+      "destination": "/airport-taxi/tunbridge-wells/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/tunbridge-wells-to-southampton",
+      "destination": "/airport-taxi/tunbridge-wells/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/tunbridge-wells-to-southampton/",
+      "destination": "/airport-taxi/tunbridge-wells/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/tunbridge-wells-to-harwich",
+      "destination": "/airport-taxi/tunbridge-wells/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/tunbridge-wells-to-harwich/",
+      "destination": "/airport-taxi/tunbridge-wells/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/tonbridge-to-city",
+      "destination": "/airport-taxi/tonbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/tonbridge-to-city/",
+      "destination": "/airport-taxi/tonbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/tonbridge-to-luton",
+      "destination": "/airport-taxi/tonbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/tonbridge-to-luton/",
+      "destination": "/airport-taxi/tonbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/tonbridge-to-folkestone",
+      "destination": "/airport-taxi/tonbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/tonbridge-to-folkestone/",
+      "destination": "/airport-taxi/tonbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/tonbridge-to-dover",
+      "destination": "/airport-taxi/tonbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/tonbridge-to-dover/",
+      "destination": "/airport-taxi/tonbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/tonbridge-to-tilbury",
+      "destination": "/airport-taxi/tonbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/tonbridge-to-tilbury/",
+      "destination": "/airport-taxi/tonbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/tonbridge-to-southampton",
+      "destination": "/airport-taxi/tonbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/tonbridge-to-southampton/",
+      "destination": "/airport-taxi/tonbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/tonbridge-to-harwich",
+      "destination": "/airport-taxi/tonbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/tonbridge-to-harwich/",
+      "destination": "/airport-taxi/tonbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/sevenoaks-to-city",
+      "destination": "/airport-taxi/sevenoaks/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/sevenoaks-to-city/",
+      "destination": "/airport-taxi/sevenoaks/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/sevenoaks-to-luton",
+      "destination": "/airport-taxi/sevenoaks/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/sevenoaks-to-luton/",
+      "destination": "/airport-taxi/sevenoaks/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/sevenoaks-to-folkestone",
+      "destination": "/airport-taxi/sevenoaks/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/sevenoaks-to-folkestone/",
+      "destination": "/airport-taxi/sevenoaks/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/sevenoaks-to-dover",
+      "destination": "/airport-taxi/sevenoaks/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/sevenoaks-to-dover/",
+      "destination": "/airport-taxi/sevenoaks/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/sevenoaks-to-tilbury",
+      "destination": "/airport-taxi/sevenoaks/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/sevenoaks-to-tilbury/",
+      "destination": "/airport-taxi/sevenoaks/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/sevenoaks-to-southampton",
+      "destination": "/airport-taxi/sevenoaks/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/sevenoaks-to-southampton/",
+      "destination": "/airport-taxi/sevenoaks/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/sevenoaks-to-harwich",
+      "destination": "/airport-taxi/sevenoaks/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/sevenoaks-to-harwich/",
+      "destination": "/airport-taxi/sevenoaks/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/paddock-wood-to-gatwick",
+      "destination": "/airport-taxi/paddock-wood/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/paddock-wood-to-gatwick/",
+      "destination": "/airport-taxi/paddock-wood/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/paddock-wood-to-city",
+      "destination": "/airport-taxi/paddock-wood/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/paddock-wood-to-city/",
+      "destination": "/airport-taxi/paddock-wood/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/paddock-wood-to-stansted",
+      "destination": "/airport-taxi/paddock-wood/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/paddock-wood-to-stansted/",
+      "destination": "/airport-taxi/paddock-wood/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/paddock-wood-to-luton",
+      "destination": "/airport-taxi/paddock-wood/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/paddock-wood-to-luton/",
+      "destination": "/airport-taxi/paddock-wood/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/paddock-wood-to-folkestone",
+      "destination": "/airport-taxi/paddock-wood/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/paddock-wood-to-folkestone/",
+      "destination": "/airport-taxi/paddock-wood/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/paddock-wood-to-dover",
+      "destination": "/airport-taxi/paddock-wood/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/paddock-wood-to-dover/",
+      "destination": "/airport-taxi/paddock-wood/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/paddock-wood-to-tilbury",
+      "destination": "/airport-taxi/paddock-wood/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/paddock-wood-to-tilbury/",
+      "destination": "/airport-taxi/paddock-wood/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/paddock-wood-to-southampton",
+      "destination": "/airport-taxi/paddock-wood/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/paddock-wood-to-southampton/",
+      "destination": "/airport-taxi/paddock-wood/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/paddock-wood-to-harwich",
+      "destination": "/airport-taxi/paddock-wood/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/paddock-wood-to-harwich/",
+      "destination": "/airport-taxi/paddock-wood/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/maidstone-to-city",
+      "destination": "/airport-taxi/maidstone/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/maidstone-to-city/",
+      "destination": "/airport-taxi/maidstone/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/maidstone-to-luton",
+      "destination": "/airport-taxi/maidstone/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/maidstone-to-luton/",
+      "destination": "/airport-taxi/maidstone/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/maidstone-to-dover",
+      "destination": "/airport-taxi/maidstone/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/maidstone-to-dover/",
+      "destination": "/airport-taxi/maidstone/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/crowborough-to-city",
+      "destination": "/airport-taxi/crowborough/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/crowborough-to-city/",
+      "destination": "/airport-taxi/crowborough/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/crowborough-to-luton",
+      "destination": "/airport-taxi/crowborough/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/crowborough-to-luton/",
+      "destination": "/airport-taxi/crowborough/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/crowborough-to-dover",
+      "destination": "/airport-taxi/crowborough/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/crowborough-to-dover/",
+      "destination": "/airport-taxi/crowborough/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/crowborough-to-tilbury",
+      "destination": "/airport-taxi/crowborough/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/crowborough-to-tilbury/",
+      "destination": "/airport-taxi/crowborough/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/crowborough-to-southampton",
+      "destination": "/airport-taxi/crowborough/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/crowborough-to-southampton/",
+      "destination": "/airport-taxi/crowborough/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/crowborough-to-harwich",
+      "destination": "/airport-taxi/crowborough/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/crowborough-to-harwich/",
+      "destination": "/airport-taxi/crowborough/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/edenbridge-to-gatwick",
+      "destination": "/airport-taxi/edenbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/edenbridge-to-gatwick/",
+      "destination": "/airport-taxi/edenbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/edenbridge-to-heathrow",
+      "destination": "/airport-taxi/edenbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/edenbridge-to-heathrow/",
+      "destination": "/airport-taxi/edenbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/edenbridge-to-city",
+      "destination": "/airport-taxi/edenbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/edenbridge-to-city/",
+      "destination": "/airport-taxi/edenbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/edenbridge-to-stansted",
+      "destination": "/airport-taxi/edenbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/edenbridge-to-stansted/",
+      "destination": "/airport-taxi/edenbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/edenbridge-to-luton",
+      "destination": "/airport-taxi/edenbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/edenbridge-to-luton/",
+      "destination": "/airport-taxi/edenbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/edenbridge-to-dover",
+      "destination": "/airport-taxi/edenbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/edenbridge-to-dover/",
+      "destination": "/airport-taxi/edenbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/edenbridge-to-tilbury",
+      "destination": "/airport-taxi/edenbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/edenbridge-to-tilbury/",
+      "destination": "/airport-taxi/edenbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/edenbridge-to-southampton",
+      "destination": "/airport-taxi/edenbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/edenbridge-to-southampton/",
+      "destination": "/airport-taxi/edenbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/edenbridge-to-harwich",
+      "destination": "/airport-taxi/edenbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/edenbridge-to-harwich/",
+      "destination": "/airport-taxi/edenbridge/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/east-grinstead-to-gatwick",
+      "destination": "/airport-taxi/east-grinstead/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/east-grinstead-to-gatwick/",
+      "destination": "/airport-taxi/east-grinstead/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/east-grinstead-to-heathrow",
+      "destination": "/airport-taxi/east-grinstead/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/east-grinstead-to-heathrow/",
+      "destination": "/airport-taxi/east-grinstead/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/east-grinstead-to-city",
+      "destination": "/airport-taxi/east-grinstead/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/east-grinstead-to-city/",
+      "destination": "/airport-taxi/east-grinstead/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/east-grinstead-to-stansted",
+      "destination": "/airport-taxi/east-grinstead/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/east-grinstead-to-stansted/",
+      "destination": "/airport-taxi/east-grinstead/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/east-grinstead-to-luton",
+      "destination": "/airport-taxi/east-grinstead/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/east-grinstead-to-luton/",
+      "destination": "/airport-taxi/east-grinstead/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/east-grinstead-to-dover",
+      "destination": "/airport-taxi/east-grinstead/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/east-grinstead-to-dover/",
+      "destination": "/airport-taxi/east-grinstead/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/east-grinstead-to-tilbury",
+      "destination": "/airport-taxi/east-grinstead/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/east-grinstead-to-tilbury/",
+      "destination": "/airport-taxi/east-grinstead/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/east-grinstead-to-southampton",
+      "destination": "/airport-taxi/east-grinstead/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/east-grinstead-to-southampton/",
+      "destination": "/airport-taxi/east-grinstead/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/east-grinstead-to-harwich",
+      "destination": "/airport-taxi/east-grinstead/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/east-grinstead-to-harwich/",
+      "destination": "/airport-taxi/east-grinstead/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/westerham-to-gatwick",
+      "destination": "/airport-taxi/westerham/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/westerham-to-gatwick/",
+      "destination": "/airport-taxi/westerham/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/westerham-to-heathrow",
+      "destination": "/airport-taxi/westerham/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/westerham-to-heathrow/",
+      "destination": "/airport-taxi/westerham/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/westerham-to-city",
+      "destination": "/airport-taxi/westerham/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/westerham-to-city/",
+      "destination": "/airport-taxi/westerham/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/westerham-to-stansted",
+      "destination": "/airport-taxi/westerham/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/westerham-to-stansted/",
+      "destination": "/airport-taxi/westerham/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/westerham-to-luton",
+      "destination": "/airport-taxi/westerham/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/westerham-to-luton/",
+      "destination": "/airport-taxi/westerham/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/westerham-to-folkestone",
+      "destination": "/airport-taxi/westerham/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/westerham-to-folkestone/",
+      "destination": "/airport-taxi/westerham/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/westerham-to-dover",
+      "destination": "/airport-taxi/westerham/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/westerham-to-dover/",
+      "destination": "/airport-taxi/westerham/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/westerham-to-tilbury",
+      "destination": "/airport-taxi/westerham/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/westerham-to-tilbury/",
+      "destination": "/airport-taxi/westerham/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/westerham-to-southampton",
+      "destination": "/airport-taxi/westerham/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/westerham-to-southampton/",
+      "destination": "/airport-taxi/westerham/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/westerham-to-harwich",
+      "destination": "/airport-taxi/westerham/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/westerham-to-harwich/",
+      "destination": "/airport-taxi/westerham/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hartfield-to-gatwick",
+      "destination": "/airport-taxi/hartfield/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hartfield-to-gatwick/",
+      "destination": "/airport-taxi/hartfield/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hartfield-to-heathrow",
+      "destination": "/airport-taxi/hartfield/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hartfield-to-heathrow/",
+      "destination": "/airport-taxi/hartfield/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hartfield-to-city",
+      "destination": "/airport-taxi/hartfield/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hartfield-to-city/",
+      "destination": "/airport-taxi/hartfield/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hartfield-to-stansted",
+      "destination": "/airport-taxi/hartfield/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hartfield-to-stansted/",
+      "destination": "/airport-taxi/hartfield/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hartfield-to-luton",
+      "destination": "/airport-taxi/hartfield/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hartfield-to-luton/",
+      "destination": "/airport-taxi/hartfield/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hartfield-to-folkestone",
+      "destination": "/airport-taxi/hartfield/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hartfield-to-folkestone/",
+      "destination": "/airport-taxi/hartfield/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hartfield-to-tilbury",
+      "destination": "/airport-taxi/hartfield/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hartfield-to-tilbury/",
+      "destination": "/airport-taxi/hartfield/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hartfield-to-southampton",
+      "destination": "/airport-taxi/hartfield/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hartfield-to-southampton/",
+      "destination": "/airport-taxi/hartfield/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hartfield-to-harwich",
+      "destination": "/airport-taxi/hartfield/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hartfield-to-harwich/",
+      "destination": "/airport-taxi/hartfield/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hawkhurst-to-gatwick",
+      "destination": "/airport-taxi/hawkhurst/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hawkhurst-to-gatwick/",
+      "destination": "/airport-taxi/hawkhurst/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hawkhurst-to-city",
+      "destination": "/airport-taxi/hawkhurst/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hawkhurst-to-city/",
+      "destination": "/airport-taxi/hawkhurst/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hawkhurst-to-stansted",
+      "destination": "/airport-taxi/hawkhurst/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hawkhurst-to-stansted/",
+      "destination": "/airport-taxi/hawkhurst/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hawkhurst-to-luton",
+      "destination": "/airport-taxi/hawkhurst/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hawkhurst-to-luton/",
+      "destination": "/airport-taxi/hawkhurst/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hawkhurst-to-folkestone",
+      "destination": "/airport-taxi/hawkhurst/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hawkhurst-to-folkestone/",
+      "destination": "/airport-taxi/hawkhurst/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hawkhurst-to-dover",
+      "destination": "/airport-taxi/hawkhurst/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hawkhurst-to-dover/",
+      "destination": "/airport-taxi/hawkhurst/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hawkhurst-to-tilbury",
+      "destination": "/airport-taxi/hawkhurst/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hawkhurst-to-tilbury/",
+      "destination": "/airport-taxi/hawkhurst/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hawkhurst-to-southampton",
+      "destination": "/airport-taxi/hawkhurst/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hawkhurst-to-southampton/",
+      "destination": "/airport-taxi/hawkhurst/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hawkhurst-to-harwich",
+      "destination": "/airport-taxi/hawkhurst/",
+      "permanent": true
+    },
+    {
+      "source": "/taxi/hawkhurst-to-harwich/",
+      "destination": "/airport-taxi/hawkhurst/",
+      "permanent": true
+    }
   ],
   "headers": [
-    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
-    { "source": "/(.*)", "headers": [
-      { "key": "X-Content-Type-Options", "value": "nosniff" },
-      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
-    ] }
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
   ]
 }

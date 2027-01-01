@@ -11,8 +11,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   BASE, BRAND, LEGAL, PHONE_DISPLAY, PHONE_TEL, PHONE_INTL, WA, EMAIL, HQ,
-  TOWNS, DESTS, TIME_OVERRIDE, TESTIMONIALS, HOME_FAQS,
+  TOWNS, DESTS, TIME_OVERRIDE, TESTIMONIALS, HOME_FAQS, KEEP_ROUTES, POPULAR,
 } from "./data.mjs";
+import crypto from "node:crypto";
 import { GUIDES } from "./guides.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -22,6 +23,7 @@ const GA_ID = process.env.GA_ID || "";
 const AP = DESTS.filter((d) => d.type === "ap");
 const SP = DESTS.filter((d) => d.type === "sp");
 const BIZ_ID = `${BASE}/#business`;
+const KEEP = new Set(KEEP_ROUTES);
 
 // ---------- helpers ----------
 const h = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -50,8 +52,10 @@ function route(t, d) {
   const est = [Math.max(15, r5((km / 85) * 60 + 8)), r5((km / 65) * 60 + 12)];
   const t2 = TIME_OVERRIDE[key] || est;
   const price = Math.round(d.price + t.km * 2);
-  return (ROUTES[key] = { key, t, d, url: `/taxi/${key}/`, km, miles: Math.round(km * 0.621), time: range(t2), tmin: t2[0], tmax: t2[1], price, direct });
+  return (ROUTES[key] = { key, t, d, kept: KEEP.has(key), url: `/taxi/${key}/`, km, miles: Math.round(km * 0.621), time: range(t2), tmin: t2[0], tmax: t2[1], price, direct });
 }
+// Route pages that are not built redirect to their town hub, which lists the fare.
+const rlink = (r) => (r.kept ? r.url : `/airport-taxi/${r.t.slug}/#fares`);
 const VEHICLES = [["Saloon", "1–4", 1], ["Estate / MPV", "5–6", 1.2], ["Minibus", "7–8", 1.4], ["Executive saloon", "1–4", 1.5]];
 
 function routeText(r) {
@@ -109,7 +113,8 @@ const footer = () => `<footer><div class="fgrd">
       </address></div>
     <div><h2 class="fh">Airports</h2><ul>${AP.map((d) => `<li><a href="/taxi-to/${d.slug}/">${d.icon} ${h(d.name)} taxi</a></li>`).join("")}</ul>
       <h2 class="fh" style="margin-top:1rem">Seaports</h2><ul>${SP.map((d) => `<li><a href="/taxi-to/${d.slug}/">${d.icon} ${h(d.short)} taxi</a></li>`).join("")}</ul></div>
-    <div><h2 class="fh">Towns</h2><ul>${TOWNS.map((t) => `<li><a href="/airport-taxi/${t.slug}/">📍 ${t.name} airport taxi</a></li>`).join("")}</ul></div>
+    <div><h2 class="fh">Popular</h2><ul>${POPULAR.map(([u, n]) => `<li><a href="${u}">${h(n)}</a></li>`).join("")}</ul>
+      <h2 class="fh" style="margin-top:1rem">Towns</h2><ul>${TOWNS.map((t) => `<li><a href="/airport-taxi/${t.slug}/">📍 ${t.name} airport taxi</a></li>`).join("")}</ul></div>
     <div><h2 class="fh">Company</h2><ul><li><a href="/about/">About us</a></li><li><a href="/taxi/">All routes &amp; prices</a></li><li><a href="/guides/">Travel guides</a></li><li><a href="/#bsec">Book online</a></li><li><a href="/privacy/">Privacy policy</a></li></ul></div>
   </div><div class="fbot"><span>© ${YEAR} ${BRAND} (operated by ${LEGAL}) · Licensed private hire operator · Southborough, Kent</span><span>Serving Southborough, Tunbridge Wells, Tonbridge, Sevenoaks &amp; West Kent 24/7</span></div></footer>
 <div class="fab">
@@ -130,7 +135,7 @@ const faqLd = (faqs) => ({ "@context": "https://schema.org", "@type": "FAQPage",
 const faqHtml = (faqs) => faqs.map(([q, a]) => `<div class="qa"><h3>${h(q)}</h3><p>${h(a)}</p></div>`).join("\n  ");
 const H2 = (t, id) => `<h2 class="rh2" id="${id || idOf(t)}">${h(t)}</h2>`;
 const P = (t) => `<p class="rp">${h(t)}</p>`;
-const updated = () => `<p class="upd">Last reviewed ${human(TODAY)} · Fares and times are checked against our current price list.</p>`;
+const updated = () => `<p class="upd">Last updated __LASTMOD_HUMAN__ · Fares and times are checked against our current price list.</p>`;
 
 function page({ url, title, desc, schema = [], body, ogType = "website", extraHead = "" }) {
   const full = BASE + url;
@@ -186,22 +191,13 @@ function routeFaqs(r) {
   const f = [
     [`How much is a taxi from ${T} to ${AF}?`, `A fixed-price taxi from ${T} to ${AF} costs from £${price} for a saloon carrying one to four passengers. An estate or MPV is about £${Math.round(price * 1.2)}, a minibus about £${Math.round(price * 1.4)} and an executive saloon about £${Math.round(price * 1.5)}. The fare is agreed when you book and does not change with traffic${ap ? " or flight delays" : ""}.`],
     [`How long does a taxi from ${T} to ${A} take?`, `The journey is about ${r.miles} miles by road and normally takes ${r.time}. Allow more time at weekday peaks (roughly 7–9:30am and 4–7pm), on Friday afternoons and at the start of school holidays.`],
-    [`Which route do you take from ${T} to ${A}?`, routeText(r) + " Your driver checks live traffic before setting off and can change route if there is an incident."],
   ];
   if (ap) {
     f.push([`What time should I be picked up in ${T} for my flight?`, `Plan to be at ${A} two hours before a short-haul flight or three hours before long-haul. Add the ${r.time} journey and a 30-minute buffer. For a 9am short-haul departure, that means a pickup around ${hhmm(540 - 120 - r.tmax - 30 - ((540 - 120 - r.tmax - 30) % 5))}. We confirm the right pickup time when you book.`]);
-    f.push([`Do you charge extra if my flight to or from ${A} is delayed?`, `No. We track your flight and adjust the pickup automatically, so a delay never changes your fixed fare. For arrivals, the first 60 minutes of waiting after landing are free.`]);
-    f.push([`Where will my driver meet me at ${AF}?`, `${d.arrivals} Your driver waits with a name board and helps with your luggage to the car.`]);
   } else {
     f.push([`When should I leave ${T} for ${A}?`, `${d.checkin} With a journey of ${r.time} from ${T}, we will suggest a pickup time when you book.`]);
-    f.push([`Will the driver help with luggage at ${A}?`, `Yes. Luggage help is included, and your driver takes you to the terminal or address you give us rather than a general drop-off point.`]);
   }
-  f.push([`Are there any extra charges on the way to ${A}?`, d.dropoff]);
   f.push([`Can you collect me from home or from ${t.st} in ${T}?`, `Yes. We collect from any address in ${t.postcodes}, or from ${t.st} or a landmark you name when booking. Give us the full postcode so your driver can find rural addresses easily.`]);
-  f.push([`Can you take me back from ${A} to ${T}?`, `Yes. We run the same fixed-price service from ${AF} back to any address in ${T}${ap ? ", with flight tracking and meet & greet inside the terminal" : ""}. Book both legs together and we will confirm both fares.`]);
-  f.push([`How many passengers and cases fit?`, `A saloon takes up to four passengers with standard luggage, an estate or MPV five or six, and a minibus seven or eight. Tell us how many large cases you have so we send a vehicle with enough room.`]);
-  f.push([`Do you run early-morning taxis from ${T}?`, `Yes, we operate 24 hours a day, seven days a week. For pickups before 6am please book at least 48 hours ahead so your driver is confirmed well before the day.`]);
-  f.push([`Are your drivers licensed?`, `Yes. All our drivers are licensed by Tunbridge Wells Borough Council, DBS-checked and professionally trained, and we are a licensed private hire operator in Kent.`]);
   return f;
 }
 
@@ -219,7 +215,6 @@ function routePage(r) {
     return `<tr><td>${hhmm(dep)}</td><td><strong>${hhmm(s - (((s % 5) + 5) % 5))}</strong></td><td><strong>${hhmm(l - (((l % 5) + 5) % 5))}</strong></td></tr>`;
   }).join("") : "";
   const others = DESTS.filter((x) => x.slug !== d.slug).map((x) => route(t, x));
-  const otherTowns = TOWNS.filter((x) => x.slug !== t.slug).map((x) => route(x, d));
   const schema = [
     { "@context": "https://schema.org", "@type": "TaxiService", "@id": BASE + r.url + "#service", name: `${T} to ${AF} taxi`, serviceType: ap ? "Airport transfer" : "Seaport transfer",
       description: `Fixed-price taxi from ${T} to ${AF}, about ${r.miles} miles and ${r.time}.`, url: BASE + r.url, provider: bizRef,
@@ -227,7 +222,7 @@ function routePage(r) {
       offers: { "@type": "Offer", price: String(price), priceCurrency: "GBP", description: "Saloon, 1–4 passengers, fixed fare", availability: "https://schema.org/InStock" } },
     faqLd(faqs),
     crumbs(crumbItems),
-    { "@context": "https://schema.org", "@type": "WebPage", name: title, url: BASE + r.url, dateModified: TODAY, isPartOf: { "@type": "WebSite", url: BASE + "/", name: BRAND },
+    { "@context": "https://schema.org", "@type": "WebPage", name: title, url: BASE + r.url, dateModified: "__LASTMOD__", isPartOf: { "@type": "WebSite", url: BASE + "/", name: BRAND },
       speakable: { "@type": "SpeakableSpecification", cssSelector: [".aeobox", ".facts"] } },
   ];
   const body = `<main class="rtwrap">
@@ -249,10 +244,9 @@ function routePage(r) {
     <tr><th scope="row">Vehicles</th><td>Saloon, estate/MPV, minibus (up to 8), executive</td></tr>
     <tr><th scope="row">Availability</th><td>24 hours a day, 7 days a week</td></tr>
   </tbody></table>
-  <nav class="toc" aria-label="On this page"><strong>On this page:</strong> <a href="#fares">Fares</a> · <a href="#route">Route</a> · <a href="#pickup">Pickup in ${h(T)}</a> · <a href="#arrival">At ${h(A)}</a> · <a href="#return">Return journey</a> · <a href="#faqs">FAQs</a></nav>
+  <nav class="toc" aria-label="On this page"><strong>On this page:</strong> <a href="#fares">Fares</a> · <a href="#route">Route</a> · <a href="#pickup">Pickup in ${h(T)}</a> · <a href="#return">Return journey</a> · <a href="#faqs">FAQs</a></nav>
 
   ${H2("Fixed fares by vehicle", "fares")}
-  ${P(`Your fare from ${T} to ${AF} is agreed when you book and stays the same whatever the traffic does. It covers door-to-door pickup${ap ? ", flight tracking and a driver who waits for you rather than watching the clock" : " and drop-off at the terminal with help for your luggage"}. Choose the vehicle that fits your group and bags.`)}
   <div class="tw"><table><thead><tr><th>Vehicle</th><th>Passengers</th><th>Fixed fare</th></tr></thead><tbody>${vrows}</tbody></table></div>
 
   ${H2(`The route from ${T} to ${A}`, "route")}
@@ -262,24 +256,11 @@ function routePage(r) {
   ${ap ? `<div class="tw"><table><thead><tr><th>Flight departs</th><th>Pickup (short-haul)</th><th>Pickup (long-haul)</th></tr></thead><tbody>${plan}</tbody></table></div>` : ""}
 
   ${H2(`Pickup in ${T}`, "pickup")}
-  ${P(t.intro)}
-  ${P(t.pickup)}
-
-  ${H2(`At ${AF}`, "arrival")}
-  ${P(d.terminals)}
-  ${P(d.dropoff)}
-  ${P(d.checkin)}
+  <p class="rp">We collect from any address in ${h(t.postcodes)}, or from ${h(t.st)}. More about pickups, fares and roads from ${h(T)} is on our <a class="lnk" href="/airport-taxi/${t.slug}/">${h(T)} airport taxis</a> page. Terminal, drop-off charges and check-in advice for ${h(AF)} are on our <a class="lnk" href="/taxi-to/${d.slug}/">${h(AF)} taxis</a> page.</p>
 
   ${H2(`${A} to ${T} taxi`, "return")}
   ${P(ap ? `Flying back into ${AF}? We run the same fixed-price service from ${A} to any address in ${T}. ${d.arrivals} The first 60 minutes of waiting after landing are free, and you can book the return leg at the same time as your outbound journey.` : `Coming home from ${A}? We collect you from ${AF} and drive you back to your door in ${T}. ${d.arrivals} You can book the return leg at the same time as your outbound journey.`)}
 
-  ${H2("How booking works", "booking")}
-  <ol class="steps">
-    <li><strong>Call or WhatsApp</strong><br><span>Give us your ${h(T)} pickup address, your ${ap ? "flight" : "sailing"} time and the number of passengers.</span></li>
-    <li><strong>Get your fixed fare</strong><br><span>We confirm the price for ${h(T)} to ${h(A)} within 30 minutes, and it does not change on the day.</span></li>
-    <li><strong>${ap ? "We track your flight" : "We plan around your sailing"}</strong><br><span>${ap ? "Your pickup adjusts automatically if your flight moves, at no extra charge." : "We set the pickup time from your check-in or boarding window, plus a traffic buffer."}</span></li>
-    <li><strong>Door to terminal</strong><br><span>Your driver collects you from home and takes you straight to ${h(AF)}.</span></li>
-  </ol>
   <div class="ctabox"><div class="ctat">Book ${h(T)} → ${h(A)}</div>
     <div class="ctas2">Fixed price from £${price} · Confirmed within 30 minutes · 24/7</div>
     ${ctaButtons(`Hi ${BRAND}! Please confirm the price for a taxi from ${T} to ${AF}.`, "route-cta")}</div>
@@ -288,11 +269,8 @@ function routePage(r) {
   ${faqHtml(faqs)}
 
   ${H2(`More taxis from ${T}`, "more")}
-  <ul class="rel">${others.map((o) => `<li><a href="${o.url}">${h(T)} to ${h(o.d.short)} taxi</a> <span class="mut">from £${o.price}</span></li>`).join("")}</ul>
-  <p class="rp"><a class="lnk" href="/airport-taxi/${t.slug}/">All ${h(T)} airport &amp; seaport taxis →</a></p>
-  ${H2(`Other towns to ${A}`, "towns")}
-  <ul class="rel">${otherTowns.map((o) => `<li><a href="${o.url}">${h(o.t.name)} to ${h(A)} taxi</a> <span class="mut">from £${o.price}</span></li>`).join("")}</ul>
-  <p class="rp"><a class="lnk" href="/taxi-to/${d.slug}/">${h(AF)} taxis from every town we cover →</a></p>
+  <ul class="rel">${others.filter((o) => o.kept).map((o) => `<li><a href="${o.url}">${h(T)} to ${h(o.d.short)} taxi</a> <span class="mut">from £${o.price}</span></li>`).join("")}</ul>
+  <p class="rp"><a class="lnk" href="/airport-taxi/${t.slug}/">All ${h(T)} airport &amp; seaport fares →</a> · <a class="lnk" href="/taxi-to/${d.slug}/">${h(AF)} taxis from every town →</a></p>
   ${updated()}
 </main>`;
   return page({ url: r.url, title, desc, schema, body });
@@ -314,12 +292,12 @@ function townPage(t) {
     [`Can I book an airport taxi from ${t.name} at short notice?`, `Often, yes. Call ${PHONE_DISPLAY} and we will tell you what we can arrange. For early-morning pickups, booking at least 48 hours ahead is best.`],
   ];
   const crumbItems = [["Home", "/"], ["Taxi routes", "/taxi/"], [`${t.name} airport taxis`, url]];
-  const rows = rs.map((r) => `<tr><td><a href="${r.url}">${h(r.d.name)}</a></td><td>${r.miles} mi</td><td>${r.time}</td><td><strong>£${r.price}</strong></td></tr>`).join("");
+  const rows = rs.map((r) => `<tr><td>${r.kept ? `<a href="${r.url}">${h(r.d.name)}</a>` : h(r.d.name)}</td><td>${r.miles} mi</td><td>${r.time}</td><td><strong>£${r.price}</strong></td></tr>`).join("");
   const near = TOWNS.filter((x) => x.slug !== t.slug).sort((a, b) => haversineKm(a, t) - haversineKm(b, t)).slice(0, 5);
   const schema = [
     { "@context": "https://schema.org", "@type": "TaxiService", "@id": BASE + url + "#service", name: `${t.name} airport taxis`, url: BASE + url, provider: bizRef,
       areaServed: { "@type": "City", name: t.name, geo: { "@type": "GeoCoordinates", latitude: t.lat, longitude: t.lng } },
-      hasOfferCatalog: { "@type": "OfferCatalog", name: `Fixed fares from ${t.name}`, itemListElement: rs.map((r) => ({ "@type": "Offer", name: `${t.name} to ${r.d.name}`, url: BASE + r.url, price: String(r.price), priceCurrency: "GBP" })) } },
+      hasOfferCatalog: { "@type": "OfferCatalog", name: `Fixed fares from ${t.name}`, itemListElement: rs.map((r) => ({ "@type": "Offer", name: `${t.name} to ${r.d.name}`, url: BASE + rlink(r), price: String(r.price), priceCurrency: "GBP" })) } },
     faqLd(faqs), crumbs(crumbItems),
   ];
   const body = `<main class="rtwrap">
@@ -327,10 +305,10 @@ function townPage(t) {
   <h1 class="rth1">${h(t.name)} Airport Taxis — Fixed Prices to Every Airport</h1>
   <div class="pills"><span class="pill">📍 ${h(t.name)}, ${t.county} ${t.postcodes.split(/,| and /)[0]}</span><span class="pill">✈️ 5 London airports</span><span class="pill">⛴️ 5 seaports</span><span class="pill">🕐 24/7</span></div>
   ${ctaButtons(`Hi ${BRAND}! I need an airport taxi from ${t.name}.`, "town-top")}
-  <div class="aeobox"><div class="lbl">Quick answer</div><p>${h(`${BRAND} runs fixed-price airport taxis from ${t.name} to all five London airports and the main cruise and ferry ports, 24 hours a day. Fares start at £${g.price} to Gatwick, the closest airport, about ${g.miles} miles and ${g.time} away. Every fare includes door-to-door pickup, flight tracking and meet & greet for arrivals.`)}</p></div>
+  <div class="aeobox"><div class="lbl">Quick answer</div><p>${h(`${BRAND} runs fixed-price airport taxis from ${t.name} to all five London airports and the main cruise and ferry ports, 24 hours a day. Fares start at £${g.price} to Gatwick, the closest airport, about ${g.miles} miles and ${g.time} away. Every fare includes door-to-door pickup, flight tracking and meet & greet for arrivals.`)}</p>${g.kept ? `<p><a class="lnk" href="${g.url}">${h(t.name)} to Gatwick taxi: route, times and pickup planner →</a></p>` : ""}</div>
   ${H2(`Fixed fares from ${t.name}`, "fares")}
   <div class="tw"><table><thead><tr><th>Destination</th><th>Distance</th><th>Journey time</th><th>Saloon fare</th></tr></thead><tbody>${rows}</tbody></table></div>
-  <p class="rp mut">Saloon fares for 1–4 passengers. Estate/MPV about 1.2×, minibus about 1.4×, executive about 1.5×. Select a destination for the full route guide.</p>
+  <p class="rp mut">Saloon fares for 1–4 passengers. Estate/MPV about 1.2×, minibus about 1.4×, executive about 1.5×. Select a linked destination for its full route guide.</p>
   ${H2(`About pickups in ${t.name}`, "pickup")}
   ${P(t.intro)}
   ${P(t.pickup)}
@@ -364,11 +342,11 @@ function destPage(d) {
     [ap ? `Do you meet arriving flights at ${d.short}?` : `Can you collect me when I return to ${d.short}?`, d.arrivals],
   ];
   const crumbItems = [["Home", "/"], ["Taxi routes", "/taxi/"], [`${d.short} taxis`, url]];
-  const rows = rs.map((r) => `<tr><td><a href="${r.url}">${h(r.t.name)}</a></td><td>${r.miles} mi</td><td>${r.time}</td><td><strong>£${r.price}</strong></td></tr>`).join("");
+  const rows = rs.map((r) => `<tr><td>${r.kept ? `<a href="${r.url}">${h(r.t.name)}</a>` : h(r.t.name)}</td><td>${r.miles} mi</td><td>${r.time}</td><td><strong>£${r.price}</strong></td></tr>`).join("");
   const schema = [
     { "@context": "https://schema.org", "@type": "TaxiService", "@id": BASE + url + "#service", name: `${d.name} taxi from Kent`, url: BASE + url, provider: bizRef,
       areaServed: TOWNS.map((t) => ({ "@type": "City", name: t.name })),
-      hasOfferCatalog: { "@type": "OfferCatalog", name: `Fixed fares to ${d.name}`, itemListElement: rs.map((r) => ({ "@type": "Offer", name: `${r.t.name} to ${d.name}`, url: BASE + r.url, price: String(r.price), priceCurrency: "GBP" })) } },
+      hasOfferCatalog: { "@type": "OfferCatalog", name: `Fixed fares to ${d.name}`, itemListElement: rs.map((r) => ({ "@type": "Offer", name: `${r.t.name} to ${d.name}`, url: BASE + rlink(r), price: String(r.price), priceCurrency: "GBP" })) } },
     faqLd(faqs), crumbs(crumbItems),
   ];
   const body = `<main class="rtwrap">
@@ -399,21 +377,21 @@ function destPage(d) {
 function indexPage() {
   const url = "/taxi/";
   const crumbItems = [["Home", "/"], ["Taxi routes", url]];
-  const blocks = TOWNS.map((t) => `<h3 class="rh3"><a href="/airport-taxi/${t.slug}/">${h(t.name)}</a></h3><ul class="rel">${DESTS.map((d) => { const r = route(t, d); return `<li><a href="${r.url}">${h(t.name)} to ${h(d.short)}</a> <span class="mut">£${r.price}</span></li>`; }).join("")}</ul>`).join("\n");
+  const blocks = TOWNS.map((t) => `<h3 class="rh3"><a href="/airport-taxi/${t.slug}/">${h(t.name)}</a></h3><ul class="rel">${DESTS.map((d) => { const r = route(t, d); return `<li>${r.kept ? `<a href="${r.url}">${h(t.name)} to ${h(d.short)}</a>` : `${h(t.name)} to ${h(d.short)}`} <span class="mut">£${r.price}</span></li>`; }).join("")}</ul>`).join("\n");
   const body = `<main class="rtwrap">
   ${crumbHtml(crumbItems)}
   <h1 class="rth1">All Fixed-Price Taxi Routes from Southborough &amp; West Kent</h1>
-  ${P(`Choose an airport, a seaport or your town to see fixed fares, journey times and booking details. We cover 12 towns and 10 destinations — 120 routes in total — 24 hours a day. Call ${PHONE_DISPLAY} any time.`)}
+  ${P(`Choose an airport, a seaport or your town to see fixed fares, journey times and booking details. We cover 12 towns and 10 destinations, 24 hours a day, and every town page lists the fixed fare to every destination. Call ${PHONE_DISPLAY} any time.`)}
   ${H2("Airports", "airports")}
   <ul class="rel">${AP.map((d) => `<li><a href="/taxi-to/${d.slug}/">${d.icon} ${h(d.name)} (${d.code}) taxis</a></li>`).join("")}</ul>
   ${H2("Seaports & cruise terminals", "seaports")}
   <ul class="rel">${SP.map((d) => `<li><a href="/taxi-to/${d.slug}/">${d.icon} ${h(d.name)} taxis</a></li>`).join("")}</ul>
   ${H2("Towns", "towns")}
   <ul class="rel">${TOWNS.map((t) => `<li><a href="/airport-taxi/${t.slug}/">📍 ${h(t.name)} airport taxis</a></li>`).join("")}</ul>
-  ${H2("Every route", "all")}
+  ${H2("Every route and fare", "all")}
   ${blocks}
 </main>`;
-  return page({ url, title: "All Taxi Routes & Fixed Prices | Southborough Airport Taxis", desc: `120 fixed-price taxi routes from Southborough, Tunbridge Wells and 10 more towns to every London airport and the main cruise and ferry ports.`, schema: [crumbs(crumbItems)], body });
+  return page({ url, title: "All Taxi Routes & Fixed Prices | Southborough Airport Taxis", desc: `Fixed-price taxi routes from Southborough, Tunbridge Wells and 10 more towns to every London airport and the main cruise and ferry ports.`, schema: [crumbs(crumbItems)], body });
 }
 
 // ---------- guides ----------
@@ -422,7 +400,7 @@ function guidePage(g) {
   const crumbItems = [["Home", "/"], ["Travel guides", "/guides/"], [g.title, url]];
   const others = GUIDES.filter((x) => x.slug !== g.slug).slice(0, 3);
   const schema = [
-    { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.desc, datePublished: g.published, dateModified: TODAY,
+    { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.desc, datePublished: g.published, dateModified: "__LASTMOD__",
       mainEntityOfPage: BASE + url, author: { "@type": "Organization", "@id": BIZ_ID, name: BRAND, url: BASE + "/" }, publisher: { "@type": "Organization", "@id": BIZ_ID, name: BRAND } },
     crumbs(crumbItems),
   ];
@@ -431,7 +409,7 @@ function guidePage(g) {
   <article>
   <p class="kick">${h(g.tag)}</p>
   <h1 class="rth1">${h(g.title)}</h1>
-  <p class="upd">By the ${BRAND} team · Published ${human(g.published)} · Updated ${human(TODAY)}</p>
+  <p class="upd">By the ${BRAND} team · Published ${human(g.published)} · Updated __LASTMOD_HUMAN__</p>
   <div class="aeobox"><div class="lbl">Short answer</div><p>${h(g.answer)}</p></div>
   ${g.sections.map(([t, ps]) => `${H2(t)}\n  ${ps.map(P).join("\n  ")}`).join("\n  ")}
   ${H2("Related routes", "related")}
@@ -490,7 +468,7 @@ function privacyPage() {
   const body = `<main class="rtwrap prose">
   ${crumbHtml(crumbItems)}
   <h1 class="rth1">Privacy Policy</h1>
-  <p class="upd">Last updated ${human(TODAY)}</p>
+  <p class="upd">Last updated __LASTMOD_HUMAN__</p>
   ${P(`${BRAND} ("we", "us"), operated by ${LEGAL}, is based in Southborough, Tunbridge Wells, Kent TN4. This policy explains how we collect, use and protect your personal data when you use our website or book our services.`)}
   ${H2("What data we collect")}<ul><li>Name, phone number and email address</li><li>Pickup and destination addresses</li><li>Journey details (date, time, vehicle type)</li><li>Flight number where provided</li><li>Messages you send us by WhatsApp, phone or email</li></ul>
   ${H2("How we use your data")}<ul><li>To confirm and fulfil your booking</li><li>To contact you about your journey</li><li>To track your flight where a number is provided</li></ul>
@@ -524,11 +502,12 @@ function homePage() {
     AP_CARDS: AP.map((d) => { const r = sb(d); return `<a class="gcard" href="/taxi-to/${d.slug}/"><span class="gi">${d.icon}</span><div class="gt">${h(d.name)} (${d.code})</div><div class="gd">${h(d.desc)}</div><div class="gp">from £${r.price} · ${r.time}</div><div class="gar">Prices from every town →</div></a>`; }).join(""),
     SP_CARDS: SP.map((d) => { const r = sb(d); return `<a class="gcard dk" href="/taxi-to/${d.slug}/"><span class="gi">${d.icon}</span><div class="gt li">${h(d.name)}</div><div class="gd li">${h(d.desc)}</div><div class="gp go">from £${r.price} · ${r.time}</div><div class="gar" style="color:var(--G)">View prices →</div></a>`; }).join(""),
     TW_CARDS: TOWNS.map((t) => { const r = route(t, DESTS[0]); return `<a class="gcard" href="/airport-taxi/${t.slug}/"><span class="gi">📍</span><div class="gt">${h(t.name)} airport taxis</div><div class="gd">${t.county} · ${h(t.lm)}</div><div class="gp">Gatwick from £${r.price}</div><div class="gar">All routes from ${h(t.name)} →</div></a>`; }).join(""),
-    PRICE_ROWS: DESTS.map((d) => { const r = sb(d); return `<a class="prow" href="${r.url}"><div class="pd"><span style="font-size:1.05rem">${d.icon}</span><div><div class="pn">${h(d.name)}</div><div class="pm">${r.miles} miles · ${r.time}</div></div></div><div class="pp">£${r.price}</div></a>`; }).join(""),
+    PRICE_ROWS: DESTS.map((d) => { const r = sb(d); return `<a class="prow" href="${rlink(r)}"><div class="pd"><span style="font-size:1.05rem">${d.icon}</span><div><div class="pn">${h(d.name)}</div><div class="pm">${r.miles} miles · ${r.time}</div></div></div><div class="pp">£${r.price}</div></a>`; }).join(""),
     TESTIMONIALS: [...TESTIMONIALS, ...TESTIMONIALS].map((x, i) => `<div class="tc"${i >= TESTIMONIALS.length ? ' aria-hidden="true"' : ""}><div class="tcs">★★★★★</div><div class="tct">"${h(x.t)}"</div><div class="tca">${h(x.n)}</div><div class="tcr">${h(x.r)}</div></div>`).join(""),
     GUIDE_CARDS: GUIDES.slice(0, 3).map(guideCard).join(""),
     FAQ: faqs.map(([q, a]) => `<details class="faq-item"><summary class="faq-q">${h(q)}<span class="faq-ic">+</span></summary><div class="faq-a">${h(a)}</div></details>`).join(""),
     FOOTER: "",
+    POPULAR: POPULAR.map(([u, n]) => `<a href="${u}">${h(n)}</a>`).join(" · "),
   };
   let body = tpl.replace(/\{\{([A-Z_]+)\}\}/g, (_, k) => { if (!(k in fill)) throw new Error("No fill for " + k); return fill[k]; });
   body = body.replace(/ onclick="tr\('(\w+)',\{l:'(\w+)'\}\)"/g, ' data-tr="$1:$2"');
@@ -539,7 +518,7 @@ function homePage() {
       areaServed: TOWNS.map((t) => ({ "@type": "City", name: t.name })),
       paymentAccepted: "Cash, Credit Card, Debit Card, Bank Transfer", currenciesAccepted: "GBP",
       knowsAbout: ["Airport transfers", "Gatwick Airport", "Heathrow Airport", "Stansted Airport", "Luton Airport", "London City Airport", "Cruise transfers", "Port of Dover", "Southampton cruise terminals"],
-      hasOfferCatalog: { "@type": "OfferCatalog", name: "Fixed fares from Southborough", itemListElement: DESTS.map((d) => ({ "@type": "Offer", name: `Southborough to ${d.name}`, url: BASE + sb(d).url, price: String(sb(d).price), priceCurrency: "GBP" })) } },
+      hasOfferCatalog: { "@type": "OfferCatalog", name: "Fixed fares from Southborough", itemListElement: DESTS.map((d) => ({ "@type": "Offer", name: `Southborough to ${d.name}`, url: BASE + rlink(sb(d)), price: String(sb(d).price), priceCurrency: "GBP" })) } },
     { "@context": "https://schema.org", "@type": "WebSite", "@id": BASE + "/#website", url: BASE + "/", name: BRAND, alternateName: LEGAL, publisher: { "@id": BIZ_ID }, inLanguage: "en-GB" },
     faqLd(faqs),
   ];
@@ -555,8 +534,8 @@ window.open("https://wa.me/${WA}?text="+encodeURIComponent(msg),"_blank");f.styl
 </script>`;
   const html = page({
     url: "/",
-    title: "Airport Taxis Southborough & Tunbridge Wells | Fixed Prices 24/7",
-    desc: `Airport taxis from Southborough & Tunbridge Wells: Gatwick from £72, Heathrow £95, plus Stansted, Luton & cruise ports. Fixed fares, 24/7: ${PHONE_DISPLAY}`,
+    title: "Southborough Airport Taxis | Fixed-Price Airport Transfers, Kent",
+    desc: `Southborough Airport Taxis (C Line Cars): fixed-price transfers from Southborough and West Kent. Gatwick from £72, Heathrow £95, plus Stansted, Luton & cruise ports. Fixed fares, 24/7: ${PHONE_DISPLAY}`,
     schema, body: body + scripts,
   });
   return html;
@@ -564,7 +543,22 @@ window.open("https://wa.me/${WA}?text="+encodeURIComponent(msg),"_blank");f.styl
 
 // ---------- write everything ----------
 const pages = [];
+// Route pages that are not built: their old URLs redirect to the town hub.
+const DROPPED = TOWNS.flatMap((t) => DESTS.map((d) => route(t, d))).filter((r) => !r.kept);
+const DROP_MAP = new Map(DROPPED.map((r) => [r.url, rlink(r)]));
+// lastmod.json keeps each page's last real change, so the sitemap and the
+// "Last updated" line only move when a page's content actually changes.
+const LASTMOD_FILE = path.join(ROOT, "scripts", "lastmod.json");
+const LASTMOD = fs.existsSync(LASTMOD_FILE) ? JSON.parse(fs.readFileSync(LASTMOD_FILE, "utf8")) : {};
+const NEXT_LASTMOD = {};
 const write = (url, html, file) => {
+  // never link to a route page that is not built
+  html = html.replace(/href="(\/taxi\/[a-z-]+-to-[a-z-]+\/)"/g, (m, u) => (DROP_MAP.has(u) ? `href="${DROP_MAP.get(u)}"` : m));
+  const hash = crypto.createHash("sha256").update(html.replace(/ \d{4}\b/g, "")).digest("hex").slice(0, 16);
+  const prev = LASTMOD[url];
+  const date = prev && prev.hash === hash ? prev.date : TODAY;
+  NEXT_LASTMOD[url] = { hash, date };
+  html = html.replaceAll("__LASTMOD_HUMAN__", human(date)).replaceAll("__LASTMOD__", date);
   const out = file ? path.join(ROOT, file) : path.join(ROOT, url, "index.html");
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, html);
@@ -578,7 +572,7 @@ write("/", homePage(), "index.html");
 write("/taxi/", indexPage());
 for (const d of DESTS) write(`/taxi-to/${d.slug}/`, destPage(d));
 for (const t of TOWNS) write(`/airport-taxi/${t.slug}/`, townPage(t));
-for (const t of TOWNS) for (const d of DESTS) { const r = route(t, d); write(r.url, routePage(r)); }
+for (const t of TOWNS) for (const d of DESTS) { const r = route(t, d); if (r.kept) write(r.url, routePage(r)); }
 write("/guides/", guidesIndex());
 for (const g of GUIDES) write(`/guides/${g.slug}/`, guidePage(g));
 write("/about/", aboutPage());
@@ -587,7 +581,7 @@ fs.writeFileSync(path.join(ROOT, "404.html"), notFound());
 
 fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.map((u) => `  <url><loc>${BASE}${u}</loc><lastmod>${TODAY}</lastmod></url>`).join("\n")}
+${pages.map((u) => `  <url><loc>${BASE}${u}</loc><lastmod>${NEXT_LASTMOD[u].date}</lastmod></url>`).join("\n")}
 </urlset>
 `);
 
@@ -638,7 +632,7 @@ Key facts:
 
 ## Main pages
 - [Home](${BASE}/): overview, booking form and FAQs
-- [All routes and prices](${BASE}/taxi/): 120 fixed-price routes
+- [All routes and prices](${BASE}/taxi/): fixed fares from 12 towns to 10 destinations
 - [About](${BASE}/about/): business details and licensing
 
 ## Airports and seaports
@@ -650,5 +644,27 @@ ${TOWNS.map((t) => `- [${t.name} airport taxis](${BASE}/airport-taxi/${t.slug}/)
 ## Guides
 ${GUIDES.map((g) => `- [${g.title}](${BASE}/guides/${g.slug}/): ${g.desc}`).join("\n")}
 `);
+
+fs.writeFileSync(LASTMOD_FILE, JSON.stringify(NEXT_LASTMOD, null, 1) + "\n");
+
+// vercel.json: send the bare domain to www, and dropped route pages to their town hub.
+const HOST = new URL(BASE).host, APEX = HOST.replace(/^www\./, "");
+const vercel = {
+  trailingSlash: true,
+  redirects: [
+    { source: "/:path*", has: [{ type: "host", value: APEX }], destination: `${BASE}/:path*`, permanent: true },
+    { source: "/index.html", destination: "/", permanent: true },
+    { source: "/blog", destination: "/guides/", permanent: true },
+    { source: "/blog/:slug", destination: "/guides/:slug/", permanent: true },
+    { source: "/airports", destination: "/taxi/", permanent: true },
+    { source: "/towns", destination: "/taxi/", permanent: true },
+    ...DROPPED.flatMap((r) => [r.url.slice(0, -1), r.url].map((source) => ({ source, destination: `/airport-taxi/${r.t.slug}/`, permanent: true }))),
+  ],
+  headers: [
+    { source: "/assets/(.*)", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },
+    { source: "/(.*)", headers: [{ key: "X-Content-Type-Options", value: "nosniff" }, { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }] },
+  ],
+};
+fs.writeFileSync(path.join(ROOT, "vercel.json"), JSON.stringify(vercel, null, 2) + "\n");
 
 console.log(`Built ${pages.length} pages (+404, sitemap, robots.txt, llms.txt) on ${TODAY}`);
